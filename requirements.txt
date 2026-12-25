@@ -1,0 +1,4 @@
+moviepy>=2.1.2
+Pillow>=11.0.0
+edge-tts>=7.0.0
+numpy>=2.0.0
