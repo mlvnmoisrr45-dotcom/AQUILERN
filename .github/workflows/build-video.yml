@@ -26,9 +26,12 @@ jobs:
           pip install -r requirements.txt
       - name: Render video
         run: python video/build_video.py
-      - name: Upload MP4
+      - name: Upload MP4 and photo credits
         uses: actions/upload-artifact@v4
         with:
           name: AQUILERN-Biology-Grade10
-          path: |\n            output/AQUILERN_Biology_Grade10.mp4\n            output/IMAGE_CREDITS.txt\n          if-no-files-found: error
+          path: |
+            output/AQUILERN_Biology_Grade10.mp4
+            output/IMAGE_CREDITS.txt
+          if-no-files-found: error
           retention-days: 7
