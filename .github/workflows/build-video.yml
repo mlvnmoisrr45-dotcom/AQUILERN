@@ -30,5 +30,5 @@ jobs:
         uses: actions/upload-artifact@v4
         with:
           name: AQUILERN-Biology-Grade10
-          path: output/AQUILERN_Biology_Grade10.mp4\n          if-no-files-found: error
+          path: |\n            output/AQUILERN_Biology_Grade10.mp4\n            output/IMAGE_CREDITS.txt\n          if-no-files-found: error
           retention-days: 7
