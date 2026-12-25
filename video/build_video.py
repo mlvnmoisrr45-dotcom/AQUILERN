@@ -80,104 +80,46 @@ SMALL = get_font(20)
 def rtl(draw, xy, text, font, fill, anchor="mm"):
     draw.text(xy, text, font=font, fill=fill, anchor=anchor, direction="rtl")
 
-def commons_search(query, limit=8):
-    api = "https://commons.wikimedia.org/w/api.php"
-    params = {
-        "action": "query", "format": "json", "generator": "search",
-        "gsrnamespace": 6, "gsrsearch": query, "gsrlimit": limit,
-        "prop": "imageinfo", "iiprop": "url|extmetadata", "iiurlwidth": 1920
-    }
-    response = requests.get(api, params=params, headers={"User-Agent":"AQUILERN-EducationalVideo/1.0 (educational project)"}, timeout=35)
-    response.raise_for_status()
-    pages = response.json().get("query", {}).get("pages", {})
-    results = []
-    for page in pages.values():
-        info = (page.get("imageinfo") or [{}])[0]
-        thumb = info.get("thumburl") or info.get("url")
-        if not thumb:
-            continue
-        meta = info.get("extmetadata", {})
-        license_name = meta.get("LicenseShortName", {}).get("value", "Wikimedia Commons")
-        artist = meta.get("Artist", {}).get("value", "Author not listed")
-        title = page.get("title", "Wikimedia Commons image")
-        results.append({
-            "title": title, "url": thumb, "page": "https://commons.wikimedia.org/wiki/" + title.replace(" ", "_"),
-            "license": license_name, "artist": artist
-        })
-    return results
+# Curated direct photo sources; no live image-search API calls.
+PHOTO_SOURCES = [
+ [("Animal cell microscope view","https://commons.wikimedia.org/wiki/Special:FilePath/Animal_cell_optical_microscope_view.jpg?width=1920","SaraKasa — CC BY 4.0","https://commons.wikimedia.org/wiki/File:Animal_cell_optical_microscope_view.jpg"),("Sunlit forest biodiversity","https://blog.3bee.com/_next/image/?q=75&url=https%3A%2F%2Fapi-backend-assets.s3.eu-south-1.amazonaws.com%2Fprivate%2Ffiler_public%2F19%2F24%2F1924236e-1b7f-45b9-aa05-49de81db390e%2Fea5ea5df-7d6a-4d13-ae49-7bb438f8199c.jpg&w=1920","3Bee source page","https://blog.3bee.com/en/biodiversity_day_2023/")],
+ [("Pulmonary circulation anatomy","https://upload.wikimedia.org/wikipedia/commons/2/25/Cardiovascular_system_-_Pulmonary_circulation_--_Smart-Servier.png","Smart-Servier — Creative Commons","https://commons.wikimedia.org/wiki/File:Cardiovascular_system_-_Pulmonary_circulation_--_Smart-Servier.png"),("Heart and lungs anatomy","https://files.lepolek.pl/default_medium/default/0001/13/8ea456b2b4db609862348269311a90affa1cfafc.jpg?v=1717774622","LEPoLEK source page","https://lepolek.pl/artykul/naczynia-plucne/")],
+ [("Laboratory microscope research","https://www.compton.edu/academics/science-technology-engineering-math/general-sciences/images/General%20Science.png","Compton College","https://www.compton.edu/academics/science-technology-engineering-math/general-sciences/index.aspx"),("Microscope laboratory research","https://cales.arizona.edu/sites/cales.arizona.edu/files/styles/az_large/public/2024-03/IMG_1937.JPG.webp?itok=EnoF5qcr","University of Arizona","https://cales.arizona.edu/news/preventing-viral-spread-restroom-and-why-closing-lid-not-enough")],
+ [("Microscopic human cells","https://images.unsplash.com/photo-1707861107128-9117f3ba988c?auto=format&fit=crop&fm=jpg&ixlib=rb-4.1.0&q=85&w=1920","Unsplash","https://unsplash.com/s/photos/human-cells"),("Microscope laboratory","https://www.compton.edu/academics/science-technology-engineering-math/general-sciences/images/General%20Science.png","Compton College","https://www.compton.edu/academics/science-technology-engineering-math/general-sciences/index.aspx")],
+ [("Cows in green meadow","https://commons.wikimedia.org/wiki/Special:FilePath/Cows_on_a_green_meadow_in_Liechtenstein_-_April_2024.jpg?width=1920","Tetiana Stepanets — Wikimedia Commons","https://commons.wikimedia.org/wiki/File:Cows_on_a_green_meadow_in_Liechtenstein_-_April_2024.jpg"),("Cow grazing — USDA","https://commons.wikimedia.org/wiki/Special:FilePath/Cow_grazing_in_meadow_-_USDA.jpg?width=1920","USDA — public domain","https://commons.wikimedia.org/wiki/File:Cow_grazing_in_meadow_-_USDA.jpg")],
+ [("Sunlit forest biodiversity","https://blog.3bee.com/_next/image/?q=75&url=https%3A%2F%2Fapi-backend-assets.s3.eu-south-1.amazonaws.com%2Fprivate%2Ffiler_public%2F19%2F24%2F1924236e-1b7f-45b9-aa05-49de81db390e%2Fea5ea5df-7d6a-4d13-ae49-7bb438f8199c.jpg&w=1920","3Bee source page","https://blog.3bee.com/en/biodiversity_day_2023/"),("Laboratory microscope research","https://www.compton.edu/academics/science-technology-engineering-math/general-sciences/images/General%20Science.png","Compton College","https://www.compton.edu/academics/science-technology-engineering-math/general-sciences/index.aspx")]
+]
 
 def fetch_scene_photos():
-    credits = []
-    for i, scene in enumerate(SCENES):
-        saved = []
-        for j, query in enumerate(scene["queries"]):
-            target = ASSETS / f"scene_{i+1}_{j+1}.jpg"
+    credits=[]
+    headers={"User-Agent":"Mozilla/5.0 (compatible; AQUILERN-EducationalVideo/1.0)","Accept":"image/avif,image/webp,image/apng,image/*,*/*;q=0.8"}
+    for i, sources in enumerate(PHOTO_SOURCES):
+        saved=[]
+        for j,(title,url,author,page) in enumerate(sources):
+            target=ASSETS/f"scene_{i+1}_{j+1}.jpg"
             if not target.exists():
-                results = commons_search(query)
-                if not results and query.lower() == "cow":
-                    results = commons_search("Bos taurus")
-                if not results and query.lower() == "cattle":
-                    results = commons_search("cattle animal")
-                if not results:
-                    continue
-                chosen = results[0]
-                # Wikimedia may temporarily rate-limit image downloads (HTTP 429).
-                # Retry patiently and try alternate search results before failing.
-                candidates = [chosen] + [item for item in results[1:] if item.get("url") != chosen.get("url")]
-                last_error = None
-                downloaded = False
-                for candidate in candidates[:5]:
-                    image_url = candidate["url"].split("?")[0]
-                    for attempt, delay in enumerate((0, 12, 24, 40), start=1):
-                        if delay:
-                            time.sleep(delay)
-                        try:
-                            response = requests.get(
-                                image_url,
-                                headers={
-                                    "User-Agent": "Mozilla/5.0 (compatible; AQUILERN-EducationalVideo/1.0; educational project)",
-                                    "Accept": "image/avif,image/webp,image/apng,image/*,*/*;q=0.8",
-                                    "Referer": "https://commons.wikimedia.org/"
-                                },
-                                timeout=90
-                            )
-                            response.raise_for_status()
-                            im = Image.open(BytesIO(response.content)).convert("RGB")
-                            im.save(target, "JPEG", quality=94)
-                            chosen = candidate
-                            downloaded = True
-                            break
-                        except Exception as exc:
-                            last_error = exc
-                            if getattr(getattr(exc, "response", None), "status_code", None) not in (429, 500, 502, 503, 504):
-                                break
-                    if downloaded:
+                last_error=None
+                for delay in (0,8,20):
+                    if delay: time.sleep(delay)
+                    try:
+                        response=requests.get(url,headers=headers,timeout=90,allow_redirects=True)
+                        response.raise_for_status()
+                        image=Image.open(BytesIO(response.content)).convert("RGB")
+                        image.thumbnail((2400,2400),Image.Resampling.LANCZOS)
+                        image.save(target,"JPEG",quality=93,optimize=True)
+                        last_error=None
                         break
-                if not downloaded:
-                    raise RuntimeError(f"Could not download an educational photo after retries. Last error: {last_error}")
-                credits.append(chosen)
-                time.sleep(3)
-            else:
-                # The photo was downloaded in this workflow run; find its source for attribution.
-                results = commons_search(query, limit=5)
-                chosen = results[0] if results else {"title":target.name,"page":"https://commons.wikimedia.org","license":"Wikimedia Commons","artist":"Author not listed"}
-                credits.append(chosen)
+                    except Exception as exc:
+                        last_error=exc
+                if last_error:
+                    print(f"Photo unavailable: {title}: {last_error}")
+                    continue
             saved.append(target)
+            credits.append(f"{title} | {author} | {page}")
         if not saved:
-            # Robust fallback: reuse a real photo from an earlier scene rather than aborting the render.
-            fallback = next((p for previous in SCENES[:i] for p in previous.get("photos", [])), None)
-            if fallback is None:
-                raise RuntimeError(f"No Wikimedia Commons photos could be downloaded for scene: {scene['title']}. Check network access.")
-            saved = [fallback]
-        scene["photos"] = saved
-    # Keep a readable attribution record alongside the rendered video.
-    unique = {}
-    for item in credits:
-        unique[item["page"]] = item
-    lines = ["Image credits — AQUILERN Biology Grade 10", ""]
-    for item in unique.values():
-        lines.append(f"{item['title']} | {item['artist']} | {item['license']} | {item['page']}")
-    (OUT / "IMAGE_CREDITS.txt").write_text("\n".join(lines), encoding="utf-8")
+            raise RuntimeError(f"Could not retrieve curated photo sources for scene: {SCENES[i]['title']}")
+        SCENES[i]["photos"]=saved
+    (OUT/"IMAGE_CREDITS.txt").write_text("AQUILERN Biology Grade 10 — Image sources\\n\\n"+"\\n".join(credits),encoding="utf-8")
 
 def make_photo_frame(path, t, duration, accent):
     im = Image.open(path).convert("RGB")
