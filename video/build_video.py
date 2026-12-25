@@ -3,7 +3,7 @@ import math
 from pathlib import Path
 
 import numpy as np
-from PIL import Image, ImageDraw, ImageFont
+from PIL import Image, ImageDraw, ImageFont, ImageFilter
 import edge_tts
 from moviepy import AudioFileClip, VideoClip, concatenate_videoclips
 
@@ -13,204 +13,181 @@ AUDIO = OUT / "audio"
 OUT.mkdir(exist_ok=True)
 AUDIO.mkdir(exist_ok=True)
 
-# Each lesson scene has a spoken explanation and a visual animation concept.
+# Bright, energetic, premium educational motion design.
 SCENES = [
-    {
-        "title": "زیست‌شناسی نوین",
-        "voice": "زیست‌شناسی علمی است که حیات را مطالعه می‌کند. در نگاه نوین، دانشمندان فقط به شکل ظاهری جانداران توجه نمی‌کنند؛ آن‌ها ساختارها، فرایندها و ارتباط موجودات زنده با محیط را بررسی می‌کنند.",
-        "caption": "حیات را در چندین مقیاس بررسی می‌کنیم",
-        "kind": "cell",
-    },
-    {
-        "title": "نگاه کل‌نگر",
-        "voice": "برای شناخت یک جاندار، بررسی جداگانه هر بخش کافی نیست. اندام‌ها و دستگاه‌های بدن با یکدیگر ارتباط دارند و عملکرد هماهنگ آن‌ها باعث فعالیت درست کل جاندار می‌شود.",
-        "caption": "اجزا در ارتباط با یکدیگر معنا پیدا می‌کنند",
-        "kind": "system",
-    },
-    {
-        "title": "نگرش بین‌رشته‌ای",
-        "voice": "زیست‌شناسی نوین از دانش رشته‌های دیگر هم کمک می‌گیرد. شیمی واکنش‌های مولکولی را توضیح می‌دهد، فیزیک به شناخت انرژی و نیروها کمک می‌کند و ریاضی و علوم رایانه در تحلیل داده‌های زیستی کاربرد دارند.",
-        "caption": "شیمی • فیزیک • ریاضی • علوم رایانه",
-        "kind": "interdisciplinary",
-    },
-    {
-        "title": "فناوری‌های نوین",
-        "voice": "میکروسکوپ‌های پیشرفته امکان مشاهده ساختارهای بسیار کوچک را فراهم می‌کنند. تصویربرداری و تحلیل رایانه‌ای داده‌ها نیز به پژوهشگران کمک می‌کند الگوهای زیستی را دقیق‌تر بشناسند.",
-        "caption": "از مشاهده تا تحلیل داده",
-        "kind": "microscope",
-    },
-    {
-        "title": "فعالیت: داوری علمی",
-        "voice": "به این جمله توجه کنید: شیر حیوانی زیباست. آیا این جمله یک نتیجه علمی است؟ خیر. زیبایی به سلیقه افراد بستگی دارد و معیار اندازه‌گیری یکسانی ندارد؛ پس این جمله یک داوری سلیقه‌ای است، نه یک نتیجه علمی آزمون‌پذیر.",
-        "caption": "زیبا بودن، داوری سلیقه‌ای است",
-        "kind": "judgement",
-    },
-    {
-        "title": "جمع‌بندی",
-        "voice": "در این درس دیدیم که زیست‌شناسی نوین با نگاه کل‌نگر، همکاری میان رشته‌های علمی و استفاده از فناوری‌های تازه، شناخت دقیق‌تری از حیات به ما می‌دهد.",
-        "caption": "نگاه کل‌نگر + همکاری علمی + فناوری",
-        "kind": "summary",
-    },
+    {"title":"زیست‌شناسی نوین", "voice":"زیست‌شناسی علمی است که حیات را مطالعه می‌کند. در نگاه نوین، دانشمندان فقط به شکل ظاهری جانداران توجه نمی‌کنند؛ آن‌ها ساختارها، فرایندها و ارتباط موجودات زنده با محیط را بررسی می‌کنند.", "caption":"از دنیای سلول‌ها تا زندگی در طبیعت", "kind":"cell"},
+    {"title":"نگاه کل‌نگر", "voice":"برای شناخت یک جاندار، بررسی جداگانه هر بخش کافی نیست. اندام‌ها و دستگاه‌های بدن با یکدیگر ارتباط دارند و عملکرد هماهنگ آن‌ها باعث فعالیت درست کل جاندار می‌شود.", "caption":"همه بخش‌ها با هم کار می‌کنند!", "kind":"system"},
+    {"title":"نگرش بین‌رشته‌ای", "voice":"زیست‌شناسی نوین از دانش رشته‌های دیگر هم کمک می‌گیرد. شیمی واکنش‌های مولکولی را توضیح می‌دهد، فیزیک به شناخت انرژی و نیروها کمک می‌کند و ریاضی و علوم رایانه در تحلیل داده‌های زیستی کاربرد دارند.", "caption":"وقتی علم‌ها کنار هم قرار می‌گیرند", "kind":"science"},
+    {"title":"فناوری‌های نوین", "voice":"میکروسکوپ‌های پیشرفته امکان مشاهده ساختارهای بسیار کوچک را فراهم می‌کنند. تصویربرداری و تحلیل رایانه‌ای داده‌ها نیز به پژوهشگران کمک می‌کند الگوهای زیستی را دقیق‌تر بشناسند.", "caption":"ابزارهای تازه، کشف‌های شگفت‌انگیز", "kind":"micro"},
+    {"title":"فعالیت: داوری علمی", "voice":"به این جمله توجه کنید: شیر حیوانی زیباست. آیا این جمله یک نتیجه علمی است؟ خیر. زیبایی به سلیقه افراد بستگی دارد و معیار اندازه‌گیری یکسانی ندارد؛ پس این جمله یک داوری سلیقه‌ای است، نه یک نتیجه علمی آزمون‌پذیر.", "caption":"نظر شخصی با نتیجه علمی فرق دارد", "kind":"judge"},
+    {"title":"جمع‌بندی", "voice":"در این درس دیدیم که زیست‌شناسی نوین با نگاه کل‌نگر، همکاری میان رشته‌های علمی و استفاده از فناوری‌های تازه، شناخت دقیق‌تری از حیات به ما می‌دهد.", "caption":"کنجکاو بمان؛ جهان زنده پر از کشف است!", "kind":"finish"},
 ]
 
-BG = (7, 17, 39)
-BLUE = (48, 164, 232)
-GOLD = (232, 190, 96)
-WHITE = (244, 248, 255)
-PALE = (180, 211, 235)
+NAVY=(24,39,76); INK=(37,52,83); MUTED=(94,112,145)
+BLUE=(61,157,255); CYAN=(63,211,211); YELLOW=(255,202,75)
+CORAL=(255,119,112); PURPLE=(151,124,255); GREEN=(95,202,145)
+WHITE=(255,255,255); BG=(246,249,255)
 
-def get_font(size, bold=False):
-    candidates = [
-        "/usr/share/fonts/truetype/noto/NotoSansArabic-Bold.ttf" if bold else "/usr/share/fonts/truetype/noto/NotoSansArabic-Regular.ttf",
-        "/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf" if bold else "/usr/share/fonts/truetype/dejavu/DejaVuSans.ttf",
+def font(size,bold=False):
+    names=[
+      "/usr/share/fonts/truetype/noto/NotoSansArabic-Bold.ttf" if bold else "/usr/share/fonts/truetype/noto/NotoSansArabic-Regular.ttf",
+      "/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf" if bold else "/usr/share/fonts/truetype/dejavu/DejaVuSans.ttf",
     ]
-    for path in candidates:
-        if Path(path).exists():
-            return ImageFont.truetype(path, size)
+    for p in names:
+        if Path(p).exists(): return ImageFont.truetype(p,size)
     return ImageFont.load_default()
 
-FONT_TITLE = get_font(66, True)
-FONT_CAPTION = get_font(34, True)
-FONT_SMALL = get_font(25)
+TITLE=font(68,True); SUB=font(34,True); BODY=font(27); SMALL=font(21,True)
 
-def label(draw, xy, text, font, fill=WHITE, anchor="mm"):
-    draw.text(xy, text, font=font, fill=fill, anchor=anchor, direction="rtl")
+def rr(d,box,r,fill,outline=None,width=1):
+    d.rounded_rectangle(box,radius=r,fill=fill,outline=outline,width=width)
 
-def line(draw, pts, fill=BLUE, width=6):
-    draw.line(pts, fill=fill, width=width, joint="curve")
+def txt(d,xy,s,f=BODY,fill=INK,anchor="mm"):
+    d.text(xy,s,font=f,fill=fill,anchor=anchor,direction="rtl",stroke_width=0)
 
-def node(draw, x, y, r, fill, outline=WHITE, width=4):
-    draw.ellipse((x-r, y-r, x+r, y+r), fill=fill, outline=outline, width=width)
+def dot(d,x,y,r,color,outline=None,w=1):
+    d.ellipse((x-r,y-r,x+r,y+r),fill=color,outline=outline,width=w)
 
-def draw_cell(d, t):
-    cx, cy = 960, 590
-    pulse = 1 + 0.035 * math.sin(t * 2.2)
-    rx, ry = int(390*pulse), int(245*pulse)
-    d.ellipse((cx-rx, cy-ry, cx+rx, cy+ry), fill=(15, 65, 92), outline=BLUE, width=12)
-    d.ellipse((cx-rx+28, cy-ry+28, cx+rx-28, cy+ry-28), outline=(86, 190, 220), width=4)
-    # Nucleus and organelles drift gently.
-    nx, ny = cx + int(35*math.sin(t)), cy + int(12*math.cos(t*0.8))
-    node(d, nx, ny, 105, (74, 69, 150), (177, 166, 255), 8)
-    node(d, nx, ny, 48, (119, 106, 205), (205, 197, 255), 3)
-    for i in range(8):
-        a = i * math.tau / 8 + t * 0.22
-        x = cx + int(260*math.cos(a))
-        y = cy + int(145*math.sin(a))
-        d.ellipse((x-40, y-22, x+40, y+22), fill=(28, 132, 124), outline=(104, 232, 198), width=5)
-    # Moving particles
-    for i in range(18):
-        a = i * math.tau / 18 + t * (0.25 + (i % 3)*0.05)
-        x = cx + int(180*math.cos(a))
-        y = cy + int(95*math.sin(a))
-        node(d, x, y, 7, GOLD, GOLD, 1)
-    label(d, (960, 315), "سلول؛ واحد بنیادی حیات", FONT_CAPTION, GOLD)
-    label(d, (960, 900), "هسته  •  اندامک‌ها  •  غشای سلولی", FONT_CAPTION, PALE)
+def lerp(a,b,t): return int(a+(b-a)*t)
 
-def draw_system(d, t):
-    cx, cy = 960, 610
-    positions = [(960,390),(650,570),(1270,570),(790,820),(1130,820)]
-    # Connecting links pulse in brightness.
-    for i, (x,y) in enumerate(positions):
-        line(d, [(cx,cy),(x,y)], (45, int(125+55*(0.5+0.5*math.sin(t*2+i))), 190), 10)
-    node(d,cx,cy,115,(27,92,145),GOLD,9)
-    label(d,(cx,cy),"جاندار",FONT_CAPTION)
-    names = ["دستگاه عصبی","دستگاه گردش خون","دستگاه تنفس","دستگاه گوارش","دستگاه حرکتی"]
-    for (x,y), name in zip(positions,names):
-        node(d,x,y,75,(21,76,112),BLUE,7)
-        label(d,(x,y+115),name,FONT_SMALL,PALE)
+def background(t,accent):
+    im=Image.new("RGB",(W,H),BG); p=im.load()
+    top=(250,252,255); bottom=(231,244,255)
+    for y in range(H):
+        q=y/(H-1)
+        c=tuple(lerp(top[i],bottom[i],q) for i in range(3))
+        for x in range(W): p[x,y]=c
+    d=ImageDraw.Draw(im,"RGBA")
+    # soft colorful corner bubbles and drifting sparkles
+    d.ellipse((-230+int(18*math.sin(t)), -260, 440, 390),fill=(*accent,28))
+    d.ellipse((1510,690+int(22*math.sin(t*.8)),2110,1290),fill=(*CYAN,25))
+    for i in range(24):
+        x=(i*173+int(t*(12+i%4)*2))%W; y=(i*89+70)%H
+        r=3+(i%3)*2
+        d.ellipse((x-r,y-r,x+r,y+r),fill=(*accent,90))
+    return im
 
-def draw_interdisciplinary(d, t):
-    cx,cy=960,610
-    node(d,cx,cy,135,(24,91,142),GOLD,9)
-    label(d,(cx,cy),"زیست‌شناسی",FONT_CAPTION)
-    items=[("شیمی",960,355),("فیزیک",1320,610),("ریاضی",960,865),("علوم رایانه",600,610)]
-    for i,(name,x,y) in enumerate(items):
-        a=math.atan2(y-cy,x-cx)
-        orbit=18*math.sin(t*1.6+i)
-        xx=int(x+orbit*math.cos(a+math.pi/2)); yy=int(y+orbit*math.sin(a+math.pi/2))
-        line(d,[(cx,cy),(xx,yy)],BLUE,8)
-        node(d,xx,yy,90,(22,73,111),WHITE,5)
-        label(d,(xx,yy),name,FONT_CAPTION)
-    # small molecule orbit
-    for i in range(6):
-        a=t*0.5+i*math.tau/6
-        node(d,960+int(255*math.cos(a)),610+int(255*math.sin(a)),12,GOLD,GOLD,1)
+def header(d,scene,idx,t):
+    rr(d,(90,55,390,112),26,WHITE)
+    txt(d,(240,83),"AQUILERN",SMALL,BLUE)
+    rr(d,(1510,55,1830,112),25,(255,255,255))
+    txt(d,(1670,83),f"فصل آموزشی  •  {idx+1:02d}",SMALL,MUTED)
+    txt(d,(960,185+int(5*math.sin(t*2))),scene["title"],TITLE,NAVY)
+    rr(d,(730,240,1190,250),5,(218,229,246))
+    rr(d,(730,240,730+460*(idx+1)/len(SCENES),250),5,BLUE)
 
-def draw_microscope(d,t):
-    # Stylized microscope, animated scanning beam and specimen dish.
-    d.rounded_rectangle((785,365,905,650),radius=35,fill=(38,105,145),outline=WHITE,width=7)
-    d.rounded_rectangle((845,300,1080,390),radius=28,fill=(38,105,145),outline=WHITE,width=7)
-    line(d,[(1050,345),(1155,465),(1090,520)],GOLD,28)
-    line(d,[(1080,520),(900,700),(780,700)],BLUE,35)
-    d.rounded_rectangle((690,690,1190,755),radius=25,fill=(24,83,120),outline=WHITE,width=6)
-    d.ellipse((790,755,1090,835),fill=(14,48,80),outline=BLUE,width=7)
-    # Animated scan in specimen
-    scan_x=820+int((math.sin(t*1.5)+1)*115)
-    line(d,[(scan_x,770),(scan_x,820)],GOLD,8)
+def card(d,box,color=(255,255,255),outline=(226,234,248)):
+    rr(d,box,38,color,outline,3)
+
+def cell_art(d,t):
+    # Cell membrane, nucleus, organelles and lively particles
+    cx,cy=960,590; pulse=1+.025*math.sin(t*2.7)
+    rx,ry=int(410*pulse),int(245*pulse)
+    d.ellipse((cx-rx,cy-ry,cx+rx,cy+ry),fill=(199,242,235),outline=(46,190,178),width=18)
+    d.ellipse((cx-rx+28,cy-ry+28,cx+rx-28,cy+ry-28),outline=(255,255,255),width=9)
+    nx=cx+int(30*math.sin(t)); ny=cy+int(12*math.cos(t*1.2))
+    dot(d,nx,ny,112,PURPLE,(255,255,255),10); dot(d,nx,ny,53,(190,172,255))
+    for i in range(9):
+        a=i*math.tau/9+t*.32; x=cx+int(280*math.cos(a)); y=cy+int(155*math.sin(a))
+        rr(d,(x-52,y-27,x+52,y+27),24,(255,181,111),(255,255,255),5)
+        dot(d,x,y,8,YELLOW)
+    for i in range(28):
+        a=i*math.tau/28+t*(.45+(i%4)*.06)
+        x=cx+int((170+20*math.sin(t+i))*math.cos(a)); y=cy+int(105*math.sin(a))
+        dot(d,x,y,7,(255,255,255))
+    txt(d,(960,895),"غشا • هسته • اندامک‌ها",SUB,NAVY)
+
+def system_art(d,t):
+    cx,cy=960,580
+    # central organism as friendly abstract core, connected organ systems
+    nodes=[(960,370,"عصبی",PURPLE),(620,550,"گردش خون",CORAL),(1300,550,"تنفس",CYAN),(760,810,"گوارش",YELLOW),(1160,810,"حرکتی",GREEN)]
+    for i,(x,y,name,c) in enumerate(nodes):
+        d.line((cx,cy,x,y),fill=(170,190,220),width=16)
+        dot(d,x,y,88,c,(255,255,255),10)
+        # small inner icon-like circles
+        dot(d,x,y,28,(255,255,255))
+        txt(d,(x,y+128),name,SUB,INK)
+    pulse=1+0.04*math.sin(t*3)
+    r=int(116*pulse); dot(d,cx,cy,r,BLUE,(255,255,255),12)
+    txt(d,(cx,cy),"جاندار",SUB,WHITE)
+
+def science_art(d,t):
+    cx,cy=960,600
+    dot(d,cx,cy,130,NAVY,(255,255,255),12); txt(d,(cx,cy),"زیست‌شناسی",SUB,WHITE)
+    items=[("شیمی",960,355,CORAL),("فیزیک",1320,590,CYAN),("ریاضی",960,840,PURPLE),("علوم رایانه",600,590,YELLOW)]
+    for i,(name,x,y,c) in enumerate(items):
+        d.line((cx,cy,x,y),fill=(170,190,220),width=15)
+        rr(d,(x-130,y-68,x+130,y+68),38,c,(255,255,255),9)
+        txt(d,(x,y),name,SUB,NAVY)
+        for j in range(5):
+            a=t*.8+j*math.tau/5+i
+            dot(d,x+int(165*math.cos(a)),y+int(95*math.sin(a)),7,WHITE)
+
+def micro_art(d,t):
+    # friendly illustrated microscope
+    rr(d,(810,360,950,660),42,BLUE,(255,255,255),10)
+    rr(d,(850,300,1100,390),36,CYAN,(255,255,255),9)
+    d.line((1070,350,1190,485),fill=CORAL,width=45)
+    d.line((1190,485,1110,555),fill=CORAL,width=45)
+    rr(d,(780,650,1190,725),25,PURPLE,(255,255,255),9)
+    d.arc((790,520,1120,900),180,355,fill=BLUE,width=42)
+    rr(d,(720,860,1220,930),30,NAVY)
+    dot(d,1000,790,82,(190,245,232),(255,255,255),10)
+    for i in range(12):
+        a=t*.7+i*math.tau/12
+        dot(d,1000+int(52*math.cos(a)),790+int(52*math.sin(a)),9,CORAL if i%2 else PURPLE)
+    # floating magnification bubble
+    r=70+int(5*math.sin(t*3))
+    dot(d,1330,470,r,(255,255,255),(CYAN),10)
     for i in range(7):
-        a=t*0.7+i*math.tau/7
-        x=940+int(90*math.cos(a)); y=795+int(20*math.sin(a))
-        node(d,x,y,8,(110,230,208),(110,230,208),1)
-    label(d,(960,260),"میکروسکوپ و مشاهده ساختارهای ریز",FONT_CAPTION,GOLD)
-    label(d,(960,920),"نمونه‌برداری  ←  تصویربرداری  ←  تحلیل",FONT_CAPTION,PALE)
+        a=t*.3+i*math.tau/7
+        dot(d,1330+int(38*math.cos(a)),470+int(38*math.sin(a)),8,GREEN)
+    txt(d,(960,980),"ببین • بزرگ‌نمایی کن • کشف کن",SUB,NAVY)
 
-def draw_judgement(d,t):
-    # A balanced comparison: opinion versus measurable evidence.
-    d.rounded_rectangle((260,390,850,760),radius=38,fill=(20,62,100),outline=BLUE,width=7)
-    d.rounded_rectangle((1070,390,1660,760),radius=38,fill=(20,62,100),outline=GOLD,width=7)
-    label(d,(555,475),"داوری سلیقه‌ای",FONT_CAPTION,GOLD)
-    label(d,(555,585),"«شیر زیباست»",FONT_TITLE)
-    label(d,(555,680),"وابسته به نظر افراد",FONT_SMALL,PALE)
-    label(d,(1365,475),"بررسی علمی",FONT_CAPTION,GOLD)
-    label(d,(1365,585),"مشاهده و سنجش",FONT_TITLE)
-    label(d,(1365,680),"قابل آزمون و بررسی",FONT_SMALL,PALE)
-    # Animated dividing marker
-    x=960+int(20*math.sin(t*2))
-    line(d,[(x,420),(x,735)],WHITE,5)
-    node(d,x,575,24,GOLD,GOLD,1)
+def judge_art(d,t):
+    card(d,(235,400,850,770)); card(d,(1070,400,1685,770))
+    dot(d,540,505,62,YELLOW,(255,255,255),8); txt(d,(540,505),"؟",TITLE,NAVY)
+    txt(d,(540,630),"«شیر زیباست»",SUB,NAVY); txt(d,(540,710),"وابسته به سلیقه",BODY,MUTED)
+    dot(d,1380,505,62,GREEN,(255,255,255),8); txt(d,(1380,505),"✓",TITLE,WHITE)
+    txt(d,(1380,630),"مشاهده و سنجش",SUB,NAVY); txt(d,(1380,710),"قابل بررسی و آزمون",BODY,MUTED)
+    rr(d,(880,545,1040,625),36,BLUE); txt(d,(960,585),"یا",SUB,WHITE)
+    # playful floating sparkles
+    for i in range(8):
+        a=t*1.1+i*math.tau/8
+        dot(d,960+int(245*math.cos(a)),585+int(165*math.sin(a)),6,CORAL)
 
-def draw_summary(d,t):
-    cx,cy=960,620
-    names=["نگاه کل‌نگر","همکاری رشته‌ها","فناوری نوین"]
-    for i,name in enumerate(names):
-        a=t*0.18+i*math.tau/3
-        x=cx+int(300*math.cos(a)); y=cy+int(190*math.sin(a))
-        line(d,[(cx,cy),(x,y)],BLUE,9)
-        node(d,x,y,100,(22,77,116),GOLD,6)
-        label(d,(x,y),name,FONT_SMALL)
-    node(d,cx,cy,120,(25,91,145),WHITE,8)
-    label(d,(cx,cy),"شناخت حیات",FONT_CAPTION)
+def finish_art(d,t):
+    cx,cy=960,610
+    colors=[BLUE,CYAN,YELLOW,CORAL,PURPLE,GREEN]
+    for i,c in enumerate(colors):
+        a=t*.16+i*math.tau/6; x=cx+int(320*math.cos(a)); y=cy+int(205*math.sin(a))
+        d.line((cx,cy,x,y),fill=(177,195,222),width=12)
+        dot(d,x,y,70,c,(255,255,255),8)
+        dot(d,x,y,18,WHITE)
+    r=125+int(7*math.sin(t*3))
+    dot(d,cx,cy,r,NAVY,(255,255,255),12)
+    txt(d,(cx,cy),"کشف حیات",SUB,WHITE)
+    for i in range(18):
+        a=t*.7+i*math.tau/18
+        x=cx+int(470*math.cos(a)); y=cy+int(300*math.sin(a))
+        dot(d,x,y,5,colors[i%6])
 
-DRAWERS = {
-    "cell": draw_cell,
-    "system": draw_system,
-    "interdisciplinary": draw_interdisciplinary,
-    "microscope": draw_microscope,
-    "judgement": draw_judgement,
-    "summary": draw_summary,
-}
+DRAW={"cell":cell_art,"system":system_art,"science":science_art,"micro":micro_art,"judge":judge_art,"finish":finish_art}
 
-def make_frame(scene, index, t):
-    im = Image.new("RGB",(W,H),BG)
-    d = ImageDraw.Draw(im)
-    # Subtle moving background particles.
-    for i in range(32):
-        x=(i*173 + int(t*18*(i%3+1))) % W
-        y=(i*97) % H
-        d.ellipse((x,y,x+4,y+4),fill=(25,58,87))
-    d.text((W-105,75),f"AQUILERN  /  {index+1:02d}",font=FONT_SMALL,fill=GOLD,anchor="ra")
-    label(d,(960,155),scene["title"],FONT_TITLE)
-    DRAWERS[scene["kind"]](d,t)
-    # Caption strip
-    d.rounded_rectangle((190,930,1730,1010),radius=28,fill=(11,36,64),outline=(38,105,166),width=3)
-    label(d,(960,970),scene["caption"],FONT_CAPTION,WHITE)
-    d.text((105,1035),"Learn Without Limits.",font=FONT_SMALL,fill=(113,150,184))
+def make_frame(scene,index,t):
+    accent=[BLUE,CYAN,CORAL,PURPLE,YELLOW,GREEN][index]
+    im=background(t,accent); d=ImageDraw.Draw(im)
+    header(d,scene,index,t)
+    DRAW[scene["kind"]](d,t)
+    # Caption pill with a gentle entrance pulse
+    scale=1+0.012*math.sin(t*3)
+    width=int(1120*scale)
+    rr(d,(960-width//2,990-38,960+width//2,990+38),32,WHITE,(222,232,248),3)
+    txt(d,(960,990),scene["caption"],SUB,INK)
     return np.asarray(im)
 
 async def make_audio(text,path):
-    # Farid is the Persian male neural voice.
-    speech=edge_tts.Communicate(text,voice="fa-IR-FaridNeural",rate="-4%",volume="+0%")
-    await speech.save(str(path))
+    await edge_tts.Communicate(text,voice="fa-IR-FaridNeural",rate="+2%",volume="+0%").save(str(path))
 
 async def main():
     clips=[]
@@ -218,17 +195,13 @@ async def main():
         audio_path=AUDIO/f"scene_{i+1}.mp3"
         await make_audio(scene["voice"],audio_path)
         audio=AudioFileClip(str(audio_path))
-        duration=audio.duration+1.4
+        duration=audio.duration+1.6
         clip=VideoClip(lambda t,s=scene,n=i: make_frame(s,n,t),duration=duration).with_audio(audio)
         clips.append(clip)
     final=concatenate_videoclips(clips,method="compose")
-    final.write_videofile(
-        str(OUT/"AQUILERN_Biology_Grade10.mp4"),
-        fps=24,codec="libx264",audio_codec="aac",preset="medium",threads=2
-    )
+    final.write_videofile(str(OUT/"AQUILERN_Biology_Grade10.mp4"),fps=24,codec="libx264",audio_codec="aac",preset="medium",threads=2)
     final.close()
-    for clip in clips:
-        clip.close()
+    for clip in clips: clip.close()
 
 if __name__=="__main__":
     asyncio.run(main())
