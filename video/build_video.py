@@ -51,12 +51,12 @@ def dot(d,x,y,r,color,outline=None,w=1):
 def lerp(a,b,t): return int(a+(b-a)*t)
 
 def background(t,accent):
-    im=Image.new("RGB",(W,H),BG); p=im.load()
-    top=(250,252,255); bottom=(231,244,255)
-    for y in range(H):
-        q=y/(H-1)
-        c=tuple(lerp(top[i],bottom[i],q) for i in range(3))
-        for x in range(W): p[x,y]=c
+    top=np.array((250,252,255),dtype=np.float32)
+    bottom=np.array((231,244,255),dtype=np.float32)
+    q=np.linspace(0,1,H,dtype=np.float32)[:,None,None]
+    grad=(top[None,None,:]*(1-q)+bottom[None,None,:]*q)
+    pixels=np.broadcast_to(grad,(H,W,3)).astype(np.uint8).copy()
+    im=Image.fromarray(pixels,"RGB")
     d=ImageDraw.Draw(im,"RGBA")
     # soft colorful corner bubbles and drifting sparkles
     d.ellipse((-230+int(18*math.sin(t)), -260, 440, 390),fill=(*accent,28))
