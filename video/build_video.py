@@ -1,6 +1,7 @@
 import asyncio
 import math
 import random
+import time
 from pathlib import Path
 from io import BytesIO
 
@@ -120,11 +121,42 @@ def fetch_scene_photos():
                 if not results:
                     continue
                 chosen = results[0]
-                r = requests.get(chosen["url"], headers={"User-Agent":"AQUILERN-EducationalVideo/1.0"}, timeout=60)
-                r.raise_for_status()
-                im = Image.open(BytesIO(r.content)).convert("RGB")
-                im.save(target, "JPEG", quality=94)
+                # Wikimedia may temporarily rate-limit image downloads (HTTP 429).
+                # Retry patiently and try alternate search results before failing.
+                candidates = [chosen] + [item for item in results[1:] if item.get("url") != chosen.get("url")]
+                last_error = None
+                downloaded = False
+                for candidate in candidates[:5]:
+                    image_url = candidate["url"].split("?")[0]
+                    for attempt, delay in enumerate((0, 12, 24, 40), start=1):
+                        if delay:
+                            time.sleep(delay)
+                        try:
+                            response = requests.get(
+                                image_url,
+                                headers={
+                                    "User-Agent": "Mozilla/5.0 (compatible; AQUILERN-EducationalVideo/1.0; educational project)",
+                                    "Accept": "image/avif,image/webp,image/apng,image/*,*/*;q=0.8",
+                                    "Referer": "https://commons.wikimedia.org/"
+                                },
+                                timeout=90
+                            )
+                            response.raise_for_status()
+                            im = Image.open(BytesIO(response.content)).convert("RGB")
+                            im.save(target, "JPEG", quality=94)
+                            chosen = candidate
+                            downloaded = True
+                            break
+                        except Exception as exc:
+                            last_error = exc
+                            if getattr(getattr(exc, "response", None), "status_code", None) not in (429, 500, 502, 503, 504):
+                                break
+                    if downloaded:
+                        break
+                if not downloaded:
+                    raise RuntimeError(f"Could not download an educational photo after retries. Last error: {last_error}")
                 credits.append(chosen)
+                time.sleep(3)
             else:
                 # The photo was downloaded in this workflow run; find its source for attribution.
                 results = commons_search(query, limit=5)
