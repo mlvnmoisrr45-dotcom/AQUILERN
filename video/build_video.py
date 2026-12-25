@@ -80,14 +80,32 @@ SMALL = get_font(20)
 def rtl(draw, xy, text, font, fill, anchor="mm"):
     draw.text(xy, text, font=font, fill=fill, anchor=anchor, direction="rtl")
 
-# Curated direct photo sources; no live image-search API calls.
+# Curated sources chosen only for the exact topics on the photographed Grade 10 biology page.
+# Each scene receives only images that illustrate its own teaching point.
 PHOTO_SOURCES = [
- [("Animal cell microscope view","https://commons.wikimedia.org/wiki/Special:FilePath/Animal_cell_optical_microscope_view.jpg?width=1920","SaraKasa — CC BY 4.0","https://commons.wikimedia.org/wiki/File:Animal_cell_optical_microscope_view.jpg"),("Sunlit forest biodiversity","https://blog.3bee.com/_next/image/?q=75&url=https%3A%2F%2Fapi-backend-assets.s3.eu-south-1.amazonaws.com%2Fprivate%2Ffiler_public%2F19%2F24%2F1924236e-1b7f-45b9-aa05-49de81db390e%2Fea5ea5df-7d6a-4d13-ae49-7bb438f8199c.jpg&w=1920","3Bee source page","https://blog.3bee.com/en/biodiversity_day_2023/")],
- [("Pulmonary circulation anatomy","https://upload.wikimedia.org/wikipedia/commons/2/25/Cardiovascular_system_-_Pulmonary_circulation_--_Smart-Servier.png","Smart-Servier — Creative Commons","https://commons.wikimedia.org/wiki/File:Cardiovascular_system_-_Pulmonary_circulation_--_Smart-Servier.png"),("Heart and lungs anatomy","https://files.lepolek.pl/default_medium/default/0001/13/8ea456b2b4db609862348269311a90affa1cfafc.jpg?v=1717774622","LEPoLEK source page","https://lepolek.pl/artykul/naczynia-plucne/")],
- [("Laboratory microscope research","https://www.compton.edu/academics/science-technology-engineering-math/general-sciences/images/General%20Science.png","Compton College","https://www.compton.edu/academics/science-technology-engineering-math/general-sciences/index.aspx"),("Microscope laboratory research","https://cales.arizona.edu/sites/cales.arizona.edu/files/styles/az_large/public/2024-03/IMG_1937.JPG.webp?itok=EnoF5qcr","University of Arizona","https://cales.arizona.edu/news/preventing-viral-spread-restroom-and-why-closing-lid-not-enough")],
- [("Microscopic human cells","https://images.unsplash.com/photo-1707861107128-9117f3ba988c?auto=format&fit=crop&fm=jpg&ixlib=rb-4.1.0&q=85&w=1920","Unsplash","https://unsplash.com/s/photos/human-cells"),("Microscope laboratory","https://www.compton.edu/academics/science-technology-engineering-math/general-sciences/images/General%20Science.png","Compton College","https://www.compton.edu/academics/science-technology-engineering-math/general-sciences/index.aspx")],
- [("Cows in green meadow","https://commons.wikimedia.org/wiki/Special:FilePath/Cows_on_a_green_meadow_in_Liechtenstein_-_April_2024.jpg?width=1920","Tetiana Stepanets — Wikimedia Commons","https://commons.wikimedia.org/wiki/File:Cows_on_a_green_meadow_in_Liechtenstein_-_April_2024.jpg"),("Cow grazing — USDA","https://commons.wikimedia.org/wiki/Special:FilePath/Cow_grazing_in_meadow_-_USDA.jpg?width=1920","USDA — public domain","https://commons.wikimedia.org/wiki/File:Cow_grazing_in_meadow_-_USDA.jpg")],
- [("Sunlit forest biodiversity","https://blog.3bee.com/_next/image/?q=75&url=https%3A%2F%2Fapi-backend-assets.s3.eu-south-1.amazonaws.com%2Fprivate%2Ffiler_public%2F19%2F24%2F1924236e-1b7f-45b9-aa05-49de81db390e%2Fea5ea5df-7d6a-4d13-ae49-7bb438f8199c.jpg&w=1920","3Bee source page","https://blog.3bee.com/en/biodiversity_day_2023/"),("Laboratory microscope research","https://www.compton.edu/academics/science-technology-engineering-math/general-sciences/images/General%20Science.png","Compton College","https://www.compton.edu/academics/science-technology-engineering-math/general-sciences/index.aspx")]
+ [
+  ("Animal cell with organelles","https://commons.wikimedia.org/wiki/Special:FilePath/Animal_Cell.jpg","Chippolito — CC BY-SA 3.0","https://commons.wikimedia.org/wiki/File:Animal_Cell.jpg"),
+  ("Microscopic observation of animal cells","https://commons.wikimedia.org/wiki/Special:FilePath/C%C3%A9lulas_animais.jpg","GEDEAOLABD1 — CC BY-SA","https://commons.wikimedia.org/wiki/File:C%C3%A9lulas_animais.jpg")
+ ],
+ [
+  ("Heart and lungs anatomy","https://commons.wikimedia.org/wiki/Special:FilePath/Heart_%26_Lungs.png","BruceBlaus — CC BY-SA 4.0","https://commons.wikimedia.org/wiki/File:Heart_%26_Lungs.png"),
+  ("Heart and lungs anatomical view","https://commons.wikimedia.org/wiki/Special:FilePath/Heart_and_lungs.jpg","Anatomist90 — CC BY-SA 3.0","https://commons.wikimedia.org/wiki/File:Heart_and_lungs.jpg")
+ ],
+ [
+  ("Molecule ball-and-stick scientific model","https://commons.wikimedia.org/wiki/Special:FilePath/Malonic_acid_molecule_ball_from_xtal.png","Ben Mills / Jynto — CC BY-SA","https://commons.wikimedia.org/wiki/File:Malonic_acid_molecule_ball_from_xtal.png"),
+  ("DNA sequencing in laboratory","https://commons.wikimedia.org/wiki/Special:FilePath/DNA_sequencing.jpg","National Cancer Institute — public domain","https://commons.wikimedia.org/wiki/File:DNA_sequencing.jpg")
+ ],
+ [
+  ("Scientist using a microscope","https://commons.wikimedia.org/wiki/Special:FilePath/Doctor_looking_in_the_microscope.jpg","Nenad Stojkovic — CC BY 2.0","https://commons.wikimedia.org/wiki/File:Doctor_looking_in_the_microscope.jpg"),
+  ("DNA sequencing technology","https://commons.wikimedia.org/wiki/Special:FilePath/Shotgun_sequencing_lg.jpg","National Human Genome Research Institute — public domain","https://commons.wikimedia.org/wiki/File:Shotgun_sequencing_lg.jpg")
+ ],
+ [
+  ("Cow grazing in a meadow","https://commons.wikimedia.org/wiki/Special:FilePath/Grazing_Cow.jpg","Wann Majaw — CC0","https://commons.wikimedia.org/wiki/File:Grazing_Cow.jpg"),
+  ("Cows grazing on pasture","https://commons.wikimedia.org/wiki/Special:FilePath/GrazingCowsPasture.jpg","Multimotyl — CC BY-SA 3.0","https://commons.wikimedia.org/wiki/File:GrazingCowsPasture.jpg")
+ ],
+ [
+  ("Animal cell with organelles","https://commons.wikimedia.org/wiki/Special:FilePath/Animal_Cell.jpg","Chippolito — CC BY-SA 3.0","https://commons.wikimedia.org/wiki/File:Animal_Cell.jpg"),
+  ("Microscope observation","https://commons.wikimedia.org/wiki/Special:FilePath/Doctor_looking_in_the_microscope.jpg","Nenad Stojkovic — CC BY 2.0","https://commons.wikimedia.org/wiki/File:Doctor_looking_in_the_microscope.jpg")
 ]
 
 def fetch_scene_photos():
