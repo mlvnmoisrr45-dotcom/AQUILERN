@@ -63,9 +63,6 @@ def animate_rotation(obj, axis, end_angle, frames=480):
     obj.keyframe_insert(data_path="rotation_euler", frame=1)
     obj.rotation_euler[axis]=end_angle
     obj.keyframe_insert(data_path="rotation_euler", frame=frames)
-    if obj.animation_data:
-        for fc in obj.animation_data.action.fcurves:
-            for k in fc.keyframe_points: k.interpolation="LINEAR"
 
 # Large cellular boundary: a visible wireframe membrane surrounding the microscopic world.
 membrane=uv("Cell membrane shell",(0,0,0),(7.7,5.5,4.7),teal,64,40)
