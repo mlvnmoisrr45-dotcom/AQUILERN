@@ -2,7 +2,7 @@ import math, random, wave, struct, os
 OUT="output/science-universe"
 os.makedirs(OUT,exist_ok=True)
 rate=48000
-duration=2
+duration=5
 random.seed(41)
 # A restrained designed ambience: soft fluid movement, airy microscopic room tone,
 # and occasional tiny bubbles. No speech, melody, rhythm, or music.
@@ -18,7 +18,7 @@ for i in range(n):
     swell=(0.5+0.5*math.sin(2*math.pi*t/7.5))**3
     s=bed+noise*0.055*swell
     # Sparse soft bubble-like transients, deliberately quiet.
-    for center in (0.35,0.8,1.25,1.7):
+    for center in (1.0,2.2,3.7,4.4):
         dt=t-center
         if 0 <= dt < .22:
             s += .035*math.sin(2*math.pi*95*dt)*math.exp(-dt*19)
