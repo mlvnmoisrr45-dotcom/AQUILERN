@@ -106,6 +106,7 @@ PHOTO_SOURCES = [
  [
   ("Animal cell with organelles","https://commons.wikimedia.org/wiki/Special:FilePath/Animal_Cell.jpg","Chippolito — CC BY-SA 3.0","https://commons.wikimedia.org/wiki/File:Animal_Cell.jpg"),
   ("Microscope observation","https://commons.wikimedia.org/wiki/Special:FilePath/Doctor_looking_in_the_microscope.jpg","Nenad Stojkovic — CC BY 2.0","https://commons.wikimedia.org/wiki/File:Doctor_looking_in_the_microscope.jpg")
+ ]
 ]
 
 def fetch_scene_photos():
