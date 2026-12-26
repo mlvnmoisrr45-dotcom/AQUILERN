@@ -14,13 +14,13 @@ for datablocks in (bpy.data.materials, bpy.data.curves, bpy.data.meshes, bpy.dat
 
 scene = bpy.context.scene
 scene.render.engine = "BLENDER_EEVEE"
-scene.eevee.taa_render_samples = 8
-scene.render.resolution_x = 960
-scene.render.resolution_y = 540
+scene.eevee.taa_render_samples = 2
+scene.render.resolution_x = 640
+scene.render.resolution_y = 360
 scene.render.resolution_percentage = 100
 scene.render.fps = 24
 scene.frame_start = 1
-scene.frame_end = 120
+scene.frame_end = 48
 scene.render.image_settings.file_format = "PNG"
 scene.render.image_settings.color_mode = "RGBA"
 scene.render.filepath = os.path.join(FRAMES, "frame_")
@@ -58,7 +58,7 @@ def uv(name, loc, scale, material, segments=40, rings=24):
     o=bpy.context.object; o.name=name; o.scale=scale; o.data.materials.append(material); smooth(o)
     return o
 
-def animate_rotation(obj, axis, end_angle, frames=120):
+def animate_rotation(obj, axis, end_angle, frames=48):
     obj.rotation_euler[axis]=0
     obj.keyframe_insert(data_path="rotation_euler", frame=1)
     obj.rotation_euler[axis]=end_angle
@@ -72,7 +72,7 @@ animate_rotation(membrane,2,math.radians(18))
 
 # Nucleus with a smaller nucleolus; the nucleus gently pulses.
 nucleus=uv("Cell nucleus",(0.1,0.25,0),(2.0,1.75,1.8),purple,56,36)
-for frame, factor in [(1,1.0),(30,1.045),(60,1.0),(90,.96),(120,1.0)]:
+for frame, factor in [(1,1.0),(12,1.045),(24,1.0),(36,.96),(48,1.0)]:
     nucleus.scale=(2*factor,1.75*factor,1.8*factor); nucleus.keyframe_insert(data_path="scale",frame=frame)
 uv("Nucleolus",(.45,.35,1.05),(.58,.58,.58),magenta)
 
@@ -92,8 +92,8 @@ for i in range(18):
     a=2*pi*i/18
     radius=3.0+(i%3)*.42
     o=uv("Ribosome %02d"%i,(radius*cos(a),radius*.72*sin(a),.8*sin(2*a)),(.16,.16,.16),gold,20,12)
-    for f in (1,30,60,90,120):
-        t=(f-1)/119
+    for f in (1,12,24,36,48):
+        t=(f-1)/47
         ang=a+2*pi*t
         o.location=(radius*cos(ang),radius*.72*sin(ang),.8*sin(2*ang)+.25*sin(ang*2))
         o.keyframe_insert(data_path="location",frame=f)
@@ -126,7 +126,7 @@ for i in range(32):
     a=i*2.399
     r=4.2+(i%4)*.35
     o=uv("Molecular particle %02d"%i,(r*cos(a),r*.62*sin(a),2.6*sin(a*1.7)),(.07,.07,.07),cyan,16,10)
-    for f in (1,60,120):
+    for f in (1,24,48):
         t=(f-1)/479
         o.location=(r*cos(a+t*1.5),r*.62*sin(a+t*1.5),2.6*sin(a*1.7+t*2))
         o.keyframe_insert(data_path="location",frame=f)
@@ -140,10 +140,10 @@ def point_at(obj, target):
 point_at(camera,(0,0,0)); camera.data.lens=42
 for f, loc, target in [
     (1,(10,-13,8),(0,0,0)),
-    (30,(7,-10,5),(.2,0,0)),
-    (60,(4,-8,3),(0,0,0)),
-    (90,(7,-10,5),(.4,.2,0)),
-    (120,(10,-13,8),(0,0,0))
+    (12,(7,-10,5),(.2,0,0)),
+    (24,(4,-8,3),(0,0,0)),
+    (36,(7,-10,5),(.4,.2,0)),
+    (48,(10,-13,8),(0,0,0))
 ]:
     camera.location=loc; point_at(camera,target)
     camera.keyframe_insert(data_path="location",frame=f)
