@@ -1,0 +1,46 @@
+name: Render Science Universe 3D Demo
+on:
+  push:
+    paths:
+      - "science_universe/**"
+      - ".github/workflows/render-science-universe.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  render:
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    steps:
+      - name: Checkout project
+        uses: actions/checkout@v4
+      - name: Install Blender and FFmpeg
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y blender ffmpeg
+      - name: Render animated 3D cell
+        run: |
+          mkdir -p output/science-universe
+          blender -b -t 2 --python science_universe/blender_scene.py
+      - name: Create environmental sound design
+        run: python3 science_universe/create_ambience.py
+      - name: Assemble MP4
+        run: |
+          ffmpeg -y -framerate 24 -i output/science-universe/frames/frame_%04d.png \
+            -i output/science-universe/cell_ambience.wav \
+            -c:v libx264 -preset veryfast -crf 21 -pix_fmt yuv420p \
+            -c:a aac -b:a 160k -shortest -movflags +faststart \
+            output/science-universe/SCIENCE_UNIVERSE_Cell_Demo.mp4
+          ffmpeg -y -i output/science-universe/SCIENCE_UNIVERSE_Cell_Demo.mp4 \
+            -vf "select=eq(n\\,120)" -frames:v 1 output/science-universe/preview.png
+      - name: Upload finished video
+        uses: actions/upload-artifact@v4
+        with:
+          name: SCIENCE-UNIVERSE-3D-DEMO
+          path: |
+            output/science-universe/SCIENCE_UNIVERSE_Cell_Demo.mp4
+            output/science-universe/preview.png
+          if-no-files-found: error
+          retention-days: 7
