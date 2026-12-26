@@ -13,7 +13,7 @@ for datablocks in (bpy.data.materials, bpy.data.curves, bpy.data.meshes, bpy.dat
     pass
 
 scene = bpy.context.scene
-scene.render.engine = "BLENDER_EEVEE_NEXT"
+scene.render.engine = "BLENDER_EEVEE"
 scene.eevee.taa_render_samples = 24
 scene.render.resolution_x = 1280
 scene.render.resolution_y = 720
