@@ -1,15 +1,16 @@
-# SCIENCE UNIVERSE — 3D Cell Animation Demo
+# SCIENCE UNIVERSE — Animated Cell Demo
 
-A 2-second, 640×360, 24 fps procedural 3D animation rendered with Blender in GitHub Actions.
+A five-second, 960×540, 24 fps coded animation preview built with Python and Pillow, rendered by GitHub Actions.
 
 ## What moves
-- Cell membrane shell rotates gently.
-- Nucleus pulses and its nucleolus remains visible.
-- Four mitochondria rotate; inner cristae are modeled as separate ridges.
-- Eighteen ribosomes travel around the nucleus.
-- DNA double helix rotates, including animated base-pair assembly.
+- The cell membrane and camera framing gently shift.
+- The nucleus pulses and the DNA strands move.
+- Mitochondria drift, rotate, and show animated inner folds.
+- Ribosomes travel around the nucleus.
+- Membrane channels open and close.
 - Molecular particles drift through the cytoplasm.
-- Camera moves through the cell interior.
+
+The preview uses procedural shaded geometry rather than stock photos or a slideshow. The repository also contains `blender_scene.py`, an expanded Blender 3D scene source for future higher-detail rendering.
 
 ## Audio
 A generated, low-level environmental sound bed with soft fluid-like movement and sparse bubble transients. There is no narration and no music. These are designed sound effects, not recordings of actual cellular sounds.
@@ -17,9 +18,8 @@ A generated, low-level environmental sound bed with soft fluid-like movement and
 ## Render
 Pushing changes to `science_universe/` or manually starting **Render Science Universe 3D Demo** launches the workflow. The MP4 and preview are uploaded as the `SCIENCE-UNIVERSE-3D-DEMO` artifact.
 
-## Local render
-```bash
-blender -b -t 2 --python science_universe/blender_scene.py
-python3 science_universe/create_ambience.py
-ffmpeg -framerate 24 -i output/science-universe/frames/frame_%04d.png -i output/science-universe/cell_ambience.wav -c:v libx264 -pix_fmt yuv420p -c:a aac -shortest output/science-universe/SCIENCE_UNIVERSE_Cell_Demo.mp4
-```
+## Files
+- `render_procedural_demo.py`: fast animated preview renderer.
+- `blender_scene.py`: expanded Blender 3D scene source.
+- `create_ambience.py`: ambient sound generator.
+- `.github/workflows/render-science-universe.yml`: automated render and artifact upload.
