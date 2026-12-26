@@ -1,6 +1,6 @@
 # SCIENCE UNIVERSE — 3D Cell Animation Demo
 
-A 20-second, 1280×720, 24 fps procedural 3D animation rendered with Blender in GitHub Actions.
+A 5-second, 960×540, 24 fps procedural 3D animation rendered with Blender in GitHub Actions.
 
 ## What moves
 - Cell membrane shell rotates gently.
