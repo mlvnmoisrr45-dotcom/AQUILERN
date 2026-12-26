@@ -18,6 +18,11 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: "3.11"
+      - name: Restore downloaded biology images
+        uses: actions/cache@v4
+        with:
+          path: output/photos
+          key: aquilern-biology-images-v1
       - name: Install system fonts and dependencies
         run: |
           sudo apt-get update
