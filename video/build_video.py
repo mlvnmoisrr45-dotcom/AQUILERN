@@ -111,26 +111,73 @@ PHOTO_SOURCES = [
 
 def fetch_scene_photos():
     credits=[]
-    headers={"User-Agent":"Mozilla/5.0 (compatible; AQUILERN-EducationalVideo/1.0)","Accept":"image/avif,image/webp,image/apng,image/*,*/*;q=0.8"}
+    headers={
+        "User-Agent":"AQUILERN educational video renderer (contact: repository owner)",
+        "Accept":"image/avif,image/webp,image/apng,image/*,*/*;q=0.8"
+    }
+    session=requests.Session()
+    session.headers.update(headers)
+
     for i, sources in enumerate(PHOTO_SOURCES):
         saved=[]
         for j,(title,url,author,page) in enumerate(sources):
             target=ASSETS/f"scene_{i+1}_{j+1}.jpg"
             if not target.exists():
                 last_error=None
-                for delay in (0,8,20):
-                    if delay: time.sleep(delay)
+                # Ask Wikimedia for a 1280px thumbnail instead of downloading
+                # the original full-resolution file (reduces bandwidth/rate pressure).
+                filename=requests.utils.unquote(page.rsplit("/",1)[-1])
+                thumb_url=None
+                for attempt, delay in enumerate((0,5,15,30,60)):
+                    if delay:
+                        time.sleep(delay)
                     try:
-                        response=requests.get(url,headers=headers,timeout=90,allow_redirects=True)
-                        response.raise_for_status()
-                        image=Image.open(BytesIO(response.content)).convert("RGB")
-                        image.thumbnail((2400,2400),Image.Resampling.LANCZOS)
-                        image.save(target,"JPEG",quality=93,optimize=True)
-                        last_error=None
-                        break
+                        api=session.get(
+                            "https://commons.wikimedia.org/w/api.php",
+                            params={
+                                "action":"query",
+                                "titles":f"File:{filename}",
+                                "prop":"imageinfo",
+                                "iiprop":"url",
+                                "iiurlwidth":1280,
+                                "format":"json"
+                            },
+                            timeout=45
+                        )
+                        api.raise_for_status()
+                        pages=api.json().get("query",{}).get("pages",{})
+                        info=next(iter(pages.values())).get("imageinfo",[])
+                        if info:
+                            thumb_url=info[0].get("thumburl") or info[0].get("url")
+                        if thumb_url:
+                            break
                     except Exception as exc:
                         last_error=exc
-                if last_error:
+                        print(f"Thumbnail lookup retry {attempt+1}/5 for {title}: {exc}")
+
+                candidates=[thumb_url] if thumb_url else []
+                # Keep the original URL as a last resort if thumbnail lookup fails.
+                candidates.append(url)
+                for candidate in candidates:
+                    for attempt, delay in enumerate((0,10,25,60)):
+                        if delay:
+                            time.sleep(delay)
+                        try:
+                            response=session.get(candidate,timeout=90,allow_redirects=True)
+                            if response.status_code == 429:
+                                raise requests.HTTPError("HTTP 429 rate limited by Wikimedia")
+                            response.raise_for_status()
+                            image=Image.open(BytesIO(response.content)).convert("RGB")
+                            image.thumbnail((1600,1600),Image.Resampling.LANCZOS)
+                            image.save(target,"JPEG",quality=90,optimize=True)
+                            last_error=None
+                            break
+                        except Exception as exc:
+                            last_error=exc
+                            print(f"Photo retry {attempt+1}/4 for {title}: {exc}")
+                    if target.exists():
+                        break
+                if last_error and not target.exists():
                     print(f"Photo unavailable: {title}: {last_error}")
                     continue
             saved.append(target)
@@ -138,7 +185,10 @@ def fetch_scene_photos():
         if not saved:
             raise RuntimeError(f"Could not retrieve curated photo sources for scene: {SCENES[i]['title']}")
         SCENES[i]["photos"]=saved
-    (OUT/"IMAGE_CREDITS.txt").write_text("AQUILERN Biology Grade 10 — Image sources\\n\\n"+"\\n".join(credits),encoding="utf-8")
+    (OUT/"IMAGE_CREDITS.txt").write_text(
+        "AQUILERN Biology Grade 10 — Image sources\\n\\n"+"\\n".join(credits),
+        encoding="utf-8"
+    )
 
 def make_photo_frame(path, t, duration, accent):
     im = Image.open(path).convert("RGB")
