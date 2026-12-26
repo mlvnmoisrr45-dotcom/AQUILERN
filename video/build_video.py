@@ -217,22 +217,117 @@ def make_photo_frame(path, t, duration, accent):
     frame = Image.alpha_composite(frame.convert("RGBA"), overlay)
     return frame
 
+def draw_science_animation(draw, scene_index, t):
+    """Overlay visibly animated scientific diagrams; these are not camera zooms."""
+    phase = t * 2.0
+    # Draw inside a dedicated glass panel on the right, keeping the source photo visible.
+    panel = (1110, 245, 1815, 790)
+    draw.rounded_rectangle(panel, radius=34, fill=(5, 18, 38, 178), outline=(115, 220, 245, 180), width=3)
+    cx, cy = 1460, 515
+    if scene_index == 0:
+        # Living animal cell: membrane pulses, organelles orbit and nucleus breathes.
+        pulse = 1.0 + 0.025 * math.sin(phase * 1.7)
+        rx, ry = int(260*pulse), int(190*pulse)
+        draw.ellipse((cx-rx,cy-ry,cx+rx,cy+ry), outline=(90,225,210,255), width=9)
+        draw.ellipse((cx-rx+14,cy-ry+14,cx+rx-14,cy+ry-14), outline=(90,225,210,120), width=3)
+        nr = 66 + int(7*math.sin(phase*1.3))
+        draw.ellipse((cx-nr,cy-nr,cx+nr,cy+nr), fill=(125,100,220,245), outline=(220,205,255,255), width=5)
+        draw.ellipse((cx-22,cy-22,cx+22,cy+22), fill=(235,210,255,255))
+        colors=[(255,175,95,255),(90,190,255,255),(245,115,155,255),(110,225,150,255)]
+        for k in range(9):
+            a=phase*(0.55+0.07*(k%3))+k*math.tau/9
+            ox=int(170*math.cos(a)); oy=int(112*math.sin(a))
+            x,y=cx+ox,cy+oy
+            r=20+(k%3)*4
+            draw.ellipse((x-r,y-r,x+r,y+r),fill=colors[k%4],outline=(255,255,255,230),width=3)
+            if k%2==0:
+                draw.arc((x-r-12,y-r-7,x+r+12,y+r+7),0,300,fill=(255,235,180,255),width=4)
+        label="سلول زنده؛ اندامک‌ها در حرکت"
+    elif scene_index == 1:
+        # Heart beat and lungs expanding with each breath.
+        beat=1+0.12*max(0,math.sin(phase*2.2))**5
+        hx,hy=1300,480
+        s=beat
+        pts=[(hx,hy+100*s),(hx-105*s,hy+15*s),(hx-100*s,hy-70*s),(hx-35*s,hy-85*s),(hx,hy-35*s),(hx+35*s,hy-85*s),(hx+100*s,hy-70*s),(hx+105*s,hy+15*s)]
+        draw.polygon(pts,fill=(220,55,78,255),outline=(255,190,195,255))
+        draw.line((hx,hy-65,hx,hy-160),fill=(255,110,130,255),width=15)
+        breath=1+0.10*math.sin(phase*0.8)
+        for side in (-1,1):
+            x=cx+side*155
+            w=int(90*breath); h=int(155*breath)
+            draw.ellipse((x-w,cy-h,x+w,cy+h),fill=(80,175,225,190),outline=(165,230,255,255),width=6)
+            draw.line((cx,cy-140,x,cy-30),fill=(225,245,255,255),width=12)
+            for yy in (-10,35,80):
+                draw.line((x,cy+yy,x+side*45,cy+yy+25),fill=(210,240,255,230),width=5)
+        label="ضربان قلب و دم‌وبازدم"
+    elif scene_index == 2:
+        # Rotating ball-and-stick molecule in perspective.
+        atoms=[(-1,0,0),(0.2,0.8,0),(1,0,0),(0.2,-0.8,0),(0.2,0,0.9),(-0.7,0,0.8)]
+        ang=phase*0.85
+        projected=[]
+        for x,y,z in atoms:
+            xr=x*math.cos(ang)-z*math.sin(ang)
+            zr=x*math.sin(ang)+z*math.cos(ang)
+            scale=150/(1+0.18*zr)
+            projected.append((int(cx+xr*scale),int(cy+y*scale),zr))
+        bonds=[(0,1),(1,2),(1,3),(1,4),(0,5)]
+        for a,b in bonds:
+            draw.line((projected[a][0],projected[a][1],projected[b][0],projected[b][1]),fill=(220,235,255,255),width=15)
+        atomcols=[(65,145,245,255),(235,235,245,255),(235,70,75,255),(235,70,75,255),(70,210,135,255),(245,185,55,255)]
+        for (x,y,z),col in zip(projected,atomcols):
+            r=28 if col[0]==65 else 23
+            draw.ellipse((x-r+5,y-r+7,x+r+5,y+r+7),fill=(0,0,0,110))
+            draw.ellipse((x-r,y-r,x+r,y+r),fill=col,outline=(255,255,255,255),width=4)
+        label="مدل مولکولی؛ چرخش سه‌بعدی"
+    elif scene_index == 3:
+        # DNA double helix: two moving strands with connecting base pairs.
+        for j in range(15):
+            y=300+j*29
+            a=phase*1.3+j*0.48
+            x1=cx+int(145*math.sin(a))
+            x2=cx-int(145*math.sin(a))
+            col1=(70,195,255,255); col2=(255,135,170,255)
+            draw.line((x1,y,x2,y),fill=(225,230,245,210),width=5)
+            draw.ellipse((x1-10,y-10,x1+10,y+10),fill=col1)
+            draw.ellipse((x2-10,y-10,x2+10,y+10),fill=col2)
+        label="مارپیچ DNA؛ حرکت رشته‌ها"
+    elif scene_index == 4:
+        # Subtle animated field markers and grazing motion cues.
+        for k in range(7):
+            x=1200+k*82
+            y=440+int(24*math.sin(phase+k*0.8))
+            r=8+int(4*(1+math.sin(phase*1.4+k)))
+            draw.ellipse((x-r,y-r,x+r,y+r),fill=(155,230,125,220),outline=(245,255,225,255),width=2)
+        label="مشاهده و توصیف؛ نه داوری سلیقه‌ای"
+    else:
+        # Closing synthesis: orbiting colored nodes linked into a living network.
+        nodes=[]
+        for k in range(8):
+            a=phase*0.35+k*math.tau/8
+            x=cx+int(175*math.cos(a)); y=cy+int(135*math.sin(a))
+            nodes.append((x,y))
+        for k in range(8):
+            draw.line((*nodes[k],*nodes[(k+1)%8]),fill=(120,210,245,220),width=6)
+        for k,(x,y) in enumerate(nodes):
+            r=18+int(5*math.sin(phase+k))
+            draw.ellipse((x-r,y-r,x+r,y+r),fill=[(70,190,245,255),(120,220,165,255),(235,160,90,255)][k%3],outline=(255,255,255,255),width=3)
+        label="ارتباط ساختارها و فناوری‌ها"
+    draw.rounded_rectangle((1160,720,1760,770),radius=18,fill=(7,24,48,225))
+    draw.text((1460,745),label,font=SMALL,fill=(255,255,255,255),anchor="mm",direction="rtl")
+
 def make_frame(scene, index, t, duration):
     photo_index = 0 if len(scene["photos"]) == 1 or t < duration * 0.52 else 1
     local_t = t if photo_index == 0 else t - duration * 0.52
     local_duration = duration if len(scene["photos"]) == 1 else duration * 0.48
     frame = make_photo_frame(scene["photos"][photo_index], local_t, local_duration, scene["accent"])
     d = ImageDraw.Draw(frame, "RGBA")
-    # Brand label
+    draw_science_animation(d, index, t)
     d.rounded_rectangle((80,70,440,132), radius=28, fill=(*scene["accent"],225))
     rtl(d,(260,101),"AQUILERN  |  Learn Without Limits",SMALL,(255,255,255,255))
-    # Header with translucent glass panel
     d.rounded_rectangle((1050,72,1835,190), radius=32, fill=(8,23,48,175), outline=(255,255,255,95), width=2)
     rtl(d,(1440,130),scene["title"],TITLE,(255,255,255,255))
-    # Captions
     d.rounded_rectangle((250,850,1670,1000), radius=38, fill=(8,20,40,190), outline=(255,255,255,90), width=2)
     rtl(d,(960,925),scene["caption"],SUB,(255,255,255,255))
-    # Small progress indicator
     bar_x, bar_y, bar_w = 250, 1020, 1420
     d.rounded_rectangle((bar_x,bar_y,bar_x+bar_w,bar_y+8), radius=4, fill=(255,255,255,95))
     d.rounded_rectangle((bar_x,bar_y,bar_x+int(bar_w*(index+1)/len(SCENES)),bar_y+8), radius=4, fill=(*scene["accent"],255))
