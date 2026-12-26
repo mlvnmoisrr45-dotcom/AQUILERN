@@ -19,7 +19,7 @@ jobs:
       - name: Install Blender and FFmpeg
         run: |
           sudo apt-get update
-          sudo apt-get install -y blender ffmpeg libegl1 libgl1 libxrender1 libxi6
+          sudo apt-get install -y ffmpeg python3-pil
       - name: Render animated 3D cell
         run: |
           mkdir -p output/science-universe
@@ -36,7 +36,7 @@ jobs:
             -c:a aac -b:a 160k -shortest -movflags +faststart \
             output/science-universe/SCIENCE_UNIVERSE_Cell_Demo.mp4
           ffmpeg -y -i output/science-universe/SCIENCE_UNIVERSE_Cell_Demo.mp4 \
-            -vf "select=eq(n\\,24)" -frames:v 1 output/science-universe/preview.png
+            -vf "select=eq(n\\,60)" -frames:v 1 output/science-universe/preview.png
       - name: Upload finished video
         uses: actions/upload-artifact@v4
         with:
