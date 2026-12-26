@@ -16,16 +16,16 @@ jobs:
     steps:
       - name: Checkout project
         uses: actions/checkout@v4
-      - name: Install Blender and FFmpeg
+      - name: Install FFmpeg and Pillow
         run: |
           sudo apt-get update
           sudo apt-get install -y ffmpeg python3-pil
-      - name: Render animated 3D cell
+      - name: Render procedural animated cell
         run: |
           mkdir -p output/science-universe
-          blender -b -t 2 --python science_universe/blender_scene.py
+          python3 science_universe/render_procedural_demo.py
           test -f output/science-universe/frames/frame_0001.png
-          test -f output/science-universe/frames/frame_0048.png
+          test -f output/science-universe/frames/frame_0120.png
       - name: Create environmental sound design
         run: python3 science_universe/create_ambience.py
       - name: Assemble MP4
