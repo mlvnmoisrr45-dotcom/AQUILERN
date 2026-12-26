@@ -25,7 +25,7 @@ jobs:
           mkdir -p output/science-universe
           blender -b -t 2 --python science_universe/blender_scene.py
           test -f output/science-universe/frames/frame_0001.png
-          test -f output/science-universe/frames/frame_0120.png
+          test -f output/science-universe/frames/frame_0048.png
       - name: Create environmental sound design
         run: python3 science_universe/create_ambience.py
       - name: Assemble MP4
@@ -36,7 +36,7 @@ jobs:
             -c:a aac -b:a 160k -shortest -movflags +faststart \
             output/science-universe/SCIENCE_UNIVERSE_Cell_Demo.mp4
           ffmpeg -y -i output/science-universe/SCIENCE_UNIVERSE_Cell_Demo.mp4 \
-            -vf "select=eq(n\\,60)" -frames:v 1 output/science-universe/preview.png
+            -vf "select=eq(n\\,24)" -frames:v 1 output/science-universe/preview.png
       - name: Upload finished video
         uses: actions/upload-artifact@v4
         with:
